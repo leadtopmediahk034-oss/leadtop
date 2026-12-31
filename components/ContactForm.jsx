@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, WarningCircle } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { submitInquiry } from "../lib/inquiry-client";
@@ -21,6 +22,7 @@ export default function ContactForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     setIsSubmitting(true);
     setStatus({ type: "pending", message: "正在提交咨询信息..." });
@@ -75,13 +77,27 @@ export default function ContactForm() {
         </label>
       </div>
 
+      <label className={styles.consentRow}>
+        <input name="consent" type="checkbox" value="true" required />
+        <span>我已阅读并同意 <Link href="/privacy">《隐私政策》</Link>，授权 Leadtop 仅用于本次咨询与方案沟通。</span>
+      </label>
+
       <button className={styles.submitButton} disabled={isSubmitting} type="submit">
         {isSubmitting ? "提交中..." : "提交咨询"}
         <span><ArrowRight aria-hidden="true" size={17} weight="bold" /></span>
       </button>
 
       <p className={styles.formNote}>提交信息仅用于本次业务判断与后续沟通，我们会妥善保护您的联系方式。</p>
-      {status && <p className={`${styles.formStatus} ${status.type === "error" ? styles.formStatusError : ""}`} role="status"><CheckCircle aria-hidden="true" size={18} weight="fill" />{status.message}</p>}
+      {status && (
+        <p className={`${styles.formStatus} ${status.type === "error" ? styles.formStatusError : ""}`} role="status">
+          {status.type === "error" ? (
+            <WarningCircle aria-hidden="true" size={18} weight="fill" />
+          ) : (
+            <CheckCircle aria-hidden="true" size={18} weight="fill" />
+          )}
+          {status.message}
+        </p>
+      )}
     </form>
   );
 }

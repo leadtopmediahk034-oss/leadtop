@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { submitInquiry } from "../lib/inquiry-client";
 
-const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX || "";
-const withAssetPrefix = (path) => `${assetPrefix}${path}`;
-const assetBackground = (path) => `url(${withAssetPrefix(path)})`;
+const assetBackground = (path) => `url(${path})`;
 
 const metrics = [
   { key: "ROAS", label: "广告效率", value: "4.21", delta: "+18%" },
@@ -306,19 +305,19 @@ const proofRows = [
     industry: "家居生活",
     issue: "自然流量低，付费依赖广告；转化率和客单价偏低",
     action: "重构站内体验与信任体系；优化素材结构与落地页；搭建 EDM 与复购自动化",
-    result: "ROI 与 GMV 阶段性提升；CVR 与 AOV 同步优化；邮件营收占比提升",
+    result: "核心品类关键词排名与自然进站稳步提升；详情页转化与加购率改善；邮件自动化贡献稳定复购营收",
   },
   {
     industry: "美妆个护",
     issue: "广告成本高，新客留存差；内容同质化，复购率低",
     action: "UGC 内容体系搭建；受众分层与再营销策略；会员体系与权益设计",
-    result: "ROI 与 GMV 阶段性提升；CVR 与 AOV 同步优化；邮件营收占比提升",
+    result: "UGC 素材测试效率提高，新客获客波动收窄；会员权益与分层触达落地；老客复购占比阶段性提升",
   },
   {
     industry: "运动户外",
     issue: "流量波动大，转化不稳定；购物车放弃率高",
     action: "广告账户结构与预算优化；PDP 优化与评价体系完善；购物车与结账流程优化",
-    result: "ROI 与 GMV 阶段性提升；CVR 与 AOV 同步优化；邮件营收占比提升",
+    result: "旺季大促预算分配更有节奏，弃购流失得到控制；PDP 信任模块补齐后结账完成率改善；整站 MER 趋于稳定",
   },
 ];
 
@@ -332,6 +331,7 @@ const engineHighlights = [
 ];
 
 export default function HeliosExperience() {
+  const containerRef = useRef(null);
   const [activeEngine, setActiveEngine] = useState("traffic");
   const [activeStep, setActiveStep] = useState("pdp");
   const [activeRevenue, setActiveRevenue] = useState("first");
@@ -343,7 +343,9 @@ export default function HeliosExperience() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const blocks = Array.from(document.querySelectorAll(".reveal-block"));
+    const root = containerRef.current;
+    if (!root) return undefined;
+    const blocks = Array.from(root.querySelectorAll(".reveal-block"));
     blocks.forEach((block, index) => {
       block.classList.add("reveal");
       block.style.setProperty("--delay", `${Math.min(index * 65, 260)}ms`);
@@ -379,6 +381,7 @@ export default function HeliosExperience() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     setIsSubmitting(true);
     setFormStatusType("pending");
@@ -400,7 +403,7 @@ export default function HeliosExperience() {
   return (
     <>
     <SiteHeader />
-    <main id="top" className="helios-page system-page">
+    <main id="top" ref={containerRef} className="helios-page system-page">
       <div className="scroll-progress" aria-hidden="true" />
 
       <section className="hero section-shell" aria-labelledby="hero-title">
@@ -449,8 +452,8 @@ export default function HeliosExperience() {
 
         <div className="section-rule"><span>Growth System Coverage</span></div>
         <div className="coverage-strip" aria-label="Helios 覆盖能力">
-          {["SEM营销推广", "SNS营销推广", "SEO", "GEO", "CRO优化", "EMD", "社媒运营", "内容产出"].map((item) => (
-            <button key={item} type="button">{item}</button>
+          {["SEM营销推广", "SNS营销推广", "SEO", "GEO", "CRO优化", "EDM", "社媒运营", "内容产出"].map((item) => (
+            <span className="coverage-item" key={item}>{item}</span>
           ))}
         </div>
         <a className="text-link align-right" href="#diagnosis">查看适合你的增长路径</a>
@@ -759,12 +762,12 @@ export default function HeliosExperience() {
                 ["复购率", "32.6%", "+18%"],
                 ["EDM 营收占比", "24.1%", "+22%"],
               ].map(([key, value, delta]) => (
-                <button key={key} type="button">
+                <span className="revenue-layer-metric" key={key}>
                   <span>{key}</span>
                   <strong>{value}</strong>
                   <small>{delta}</small>
                   <MiniLineChart tone="amber" />
-                </button>
+                </span>
               ))}
             </div>
           </div>
@@ -886,9 +889,9 @@ export default function HeliosExperience() {
             {proofRows.map((row) => (
               <article key={row.industry}>
                 <strong>{row.industry}</strong>
-                <p>{row.issue}</p>
-                <p>{row.action}</p>
-                <p>{row.result}</p>
+                <p data-label="原始问题">{row.issue}</p>
+                <p data-label="Leadtop 动作">{row.action}</p>
+                <p data-label="阶段结果（90天）">{row.result}</p>
               </article>
             ))}
           </div>
@@ -938,6 +941,10 @@ export default function HeliosExperience() {
             <label>
               <span>当前最想解决的问题</span>
               <textarea name="problem" rows={4} placeholder="例如：ROI 不稳定、转化率低、客单价低、复购弱等" />
+            </label>
+            <label className="consent-row">
+              <input name="consent" type="checkbox" value="true" required />
+              <span>我已阅读并同意 <Link href="/privacy">《隐私政策》</Link>，授权 Leadtop 仅用于本次咨询与方案沟通。</span>
             </label>
             <button className="btn btn-primary form-button" type="submit" disabled={isSubmitting}>
               {isSubmitting ? "提交中..." : "提交店铺，评估增长空间"}
@@ -1014,7 +1021,7 @@ function LeakVisual({ type }) {
 
 function MiniLineChart({ tone }) {
   return (
-    <svg className={`mini-line-chart chart-${tone}`} viewBox="0 0 180 70" role="img" aria-label="">
+    <svg className={`mini-line-chart chart-${tone}`} viewBox="0 0 180 70" aria-hidden="true">
       <path d="M8 50 C 22 48, 27 38, 42 42 S 62 51, 76 38 S 98 34, 110 28 S 132 21, 146 30 S 162 34, 172 18" />
     </svg>
   );
@@ -1035,7 +1042,7 @@ function RevenueCardVisual({ step }) {
     return (
       <div className="revenue-card-visual sms-visual" aria-hidden="true">
         <span>Hey there. Get 15% off today.</span>
-        <b>Code: AURORA15</b>
+        <b>Code: AURORA15（示例）</b>
       </div>
     );
   }
@@ -1043,7 +1050,7 @@ function RevenueCardVisual({ step }) {
   if (step.id === "member") {
     return (
       <div className="revenue-card-visual member-visual" aria-hidden="true">
-        <strong>Aurora Club</strong>
+        <strong>Aurora Club（示例）</strong>
         <span>Gold Member</span>
       </div>
     );

@@ -6,7 +6,7 @@ const fullFunnelProcess = [
   { title: "渠道引流", points: ["SEM: Google、Bing、Yandex", "Video: YouTube、TikTok", "SNS: Facebook、Pinterest、Twitter、Instagram、LinkedIn", "DSP"] },
   { title: "数据跟踪", points: ["各媒体渠道代码部署", "目标及事件配置", "电子商务", "转化可视化漏斗", "种子用户"] },
   { title: "效果分析", points: ["渠道与媒介", "归因模型", "站内与站外流量", "兴趣、地理位置、行为、技术、设备等"] },
-  { title: "后续目标", points: ["竞品调性", "品牌调性", "品牌定位", "内容模块", "效果驱动"] },
+  { title: "后续目标", points: ["预算再分配", "渠道扩量", "页面迭代", "复购与留存规划", "长期增长复盘"] },
 ];
 
 export const servicePages = {
@@ -14,8 +14,8 @@ export const servicePages = {
     slug: "websitedesign",
     navLabel: "网站建设",
     title: "数据驱动决策，提升网站价值",
-    subtitle: "基于累计广告投放金额 $300,000,000 的建站经验，深度洞察互联网用户，注重消费者转化逻辑的设计理念。",
-    kicker: "在网络上留下足迹，仅需 3 分钟。",
+    subtitle: "基于多行业独立站投放与建站实践，深度洞察海外用户意图，注重消费者转化逻辑的设计理念。",
+    kicker: "以转化逻辑与品牌表达为核心，打造长期沉淀的独立站资产。",
     image: legacyAsset("website-design.jpg"),
     imageAlt: "Leadtop 网站建设项目团队会议",
     metaDescription: "Leadtop 基于消费者转化逻辑提供 WordPress、Shopify、B2B 与 B2C/DTC 独立站建设服务。",
@@ -29,8 +29,8 @@ export const servicePages = {
           {
             title: "B2B 网站建设",
             paragraphs: [
-              "基于全球热门的网站构建器 WordPress 构建站点，销售产品和服务，写博客，发布公司动态。",
-              "43% 的网页在 WordPress 上构建。通过专业设计的主题脱颖而出，加入数百万用户的行列，开启您的全球业务之旅。",
+              "基于全球广泛使用的开源建站系统 WordPress 构建站点，呈现产品和服务，发布博客与企业动态。",
+              "通过结构清晰的内容模块与专业界面设计，围绕海外采购与询盘路径开启全球业务布局。",
             ],
           },
           {
@@ -72,7 +72,7 @@ export const servicePages = {
         ],
       },
     ],
-    related: ["ads", "ui", "socialmedia"],
+    related: ["ads", "ui", "consultation"],
   },
 
   mediabuy: {
@@ -93,7 +93,7 @@ export const servicePages = {
         items: [
           {
             title: "媒体优势",
-            paragraphs: ["媒体购买以物有所值而著称。LeadtopMedia 累计超过 $300,000,000 的广告投放经验，经验丰富且训练有素的媒体买手知道如何与广告供应商合作，为客户获得最佳媒体购买资源，包括但不限于最佳价格、附加值、奖金、生产激励、赞助机会和内测机会等。"],
+            paragraphs: ["媒体购买讲究预算效率与资源匹配。LeadtopMedia 积累了多行业、多阶段的海外广告投放与采买经验，媒体买手团队熟悉主流广告平台规则与合作机制，协助客户合理配置媒体资源、评估附加价值与测试机会。"],
           },
           {
             title: "效果为导向的媒体购买策略",
@@ -110,7 +110,7 @@ export const servicePages = {
         title: "媒体的采买与运营同样重要",
         image: legacyAsset("media-strategy-1.jpg"),
         imageAlt: "媒体运营策略会议",
-        paragraphs: ["我们通过捕捉潜在消费者并制定合适的媒体购买策略，为客户节省了数万美元。我们使用元翼系统监控正在运行的媒体购买，并实时监控媒体投放数据。"],
+        paragraphs: ["我们通过定位潜在消费者并制定合适的媒体购买策略，持续提升预算使用效率，并借助标准化的广告监测与数据看板持续跟踪正在运行的媒体购买，结合渠道数据实时调整投放策略。"],
       },
       {
         type: "split",
@@ -119,7 +119,7 @@ export const servicePages = {
         imageAlt: "团队制定媒体采购战略与规划",
         paragraphs: [
           "您是在扩大声誉，还是希望对销量产生直接影响？",
-          "您是否想推广现有的数字内容、扩大邮寄名单或增加下一次活动的出席率？",
+          "您是否想推广现有的数字内容、拓展订阅用户池，或提升新品发布与促销节点的转化表现？",
           "根据您销售的产品或服务，我们必须进行大量研究，以确定如何最好地使用分配的预算。这包括对目标受众的研究，以及用最有效的媒介接触该受众。我们会调研大量媒体渠道，包括传统媒体和新媒体。",
           "我们将共同确定您需要接触的对象，以及哪些结果将有助于实现组织目标。",
         ],
@@ -148,18 +148,18 @@ export const servicePages = {
     navLabel: "广告代投运营",
     title: "效果营销，品牌出海",
     subtitle: "独立站效果营销增长官。数字营销不仅仅是广告，Marketing is more than just advertising.",
-    kicker: "100 多个雄心勃勃的品牌取得了显著成果。",
+    kicker: "持续服务多家出海品牌，以数据与复盘驱动稳定增长。",
     image: legacyAsset("ads-operations.jpg"),
     imageAlt: "Leadtop 广告运营策略讨论",
     metaDescription: "Leadtop 提供 Google、Bing、Facebook、TikTok、LinkedIn 等媒体广告代投放与效果运营服务。",
     sections: [
       {
         type: "split",
-        title: "数字营销和分析有助于投资回报率飙升 800%",
+        title: "数据驱动的广告研究、规划与持续优化",
         image: legacyAsset("ads-operations.jpg"),
         imageAlt: "广告研究、规划与投放执行讨论",
         paragraphs: [
-          "LeadtopMedia 通过数据驱动策略实现高投资回报率的搜索引擎营销。在您计划与成倍增加的客户打交道的同时，完善线上数字营销。",
+          "LeadtopMedia 通过数据驱动策略持续优化搜索引擎与多渠道效果营销，帮助客户在控制获客成本的前提下稳步扩大目标流量。",
           "我们将负责策划和执行您的广告研究、规划、执行和评估。",
           "所以请坐下来，准备好在潜在客户进行的海量搜索中更频繁、更有价值地出现。",
         ],
@@ -167,7 +167,7 @@ export const servicePages = {
       {
         type: "split",
         reverse: true,
-        eyebrow: "四分之三的消费者会在购买前查询相关社交媒体",
+        eyebrow: "众多海外消费者在决策前会检索相关社交媒体信息",
         title: "用引人注目的策略和素材丰富在线营销组合",
         intro: "随着社交媒体格局快速变化，我们帮助客户制作具有行业高转化率的引人入胜内容。",
         image: legacyAsset("ads-platforms.jpg"),
@@ -215,7 +215,7 @@ export const servicePages = {
         eyebrow: "为什么选择 LeadtopMedia？",
         image: legacyAsset("ui-design.jpg"),
         imageAlt: "视觉设计团队讨论品牌素材",
-        paragraphs: ["为客户服务 12 年，LeadtopMedia 是一家专注客户效果和业绩增长的媒体策略及效果投放服务商。素材内容广泛运用于 Google、Bing、Facebook、LinkedIn、Pinterest、TikTok、Instagram 等媒体，通过与消费者强有力的互动，传递产品服务及品牌理念。"],
+        paragraphs: ["自 2016 年深耕出海增长以来，LeadtopMedia 专注客户效果和业绩增长的媒体策略及效果投放服务。素材内容广泛运用于 Google、Bing、Facebook、LinkedIn、Pinterest、TikTok、Instagram 等媒体，通过与消费者强有力的互动，传递产品服务及品牌理念。"],
       },
       {
         type: "gallery",
@@ -246,7 +246,7 @@ export const servicePages = {
     navLabel: "社交媒体运营",
     title: "社交媒体运营",
     subtitle: "在受众消磨时间的地方培养积极受众，创造多个流量来源，持续带来顾客。",
-    kicker: "让业务展现在占世界人口近 48% 的 37.8 亿在线用户面前。",
+    kicker: "在海外主流社交平台持续触达高相关性目标受众。",
     image: legacyAsset("social-media.jpg"),
     imageAlt: "Leadtop 社交媒体运营团队讨论内容策略",
     metaDescription: "Leadtop 提供社交媒体策略、内容创作、数据评估和行业洞察服务。",
@@ -258,7 +258,7 @@ export const servicePages = {
         imageAlt: "Facebook、Instagram、LinkedIn、TikTok 等社交媒体平台",
         intro: "社交媒体能让品牌获得具有经济效益的营销，包括但不限于：",
         points: ["推动流量和销售", "利用网红人脉圈", "建立品牌知名度", "凝聚积极受众", "与现有顾客和潜在顾客建立联系", "提供客服支持"],
-        paragraphs: ["品牌持续驾驭着社交媒体营销的浪潮，73% 的营销人员认为他们的努力对企业来说略有成效或非常有效。社交营销策略为您提供社交媒体营销目标的全局视图，以及如何最好地实现这些目标。"],
+        paragraphs: ["越来越多品牌将社交媒体作为获客与用户沟通的重要阵地。系统化的社交营销策略能够帮您明确阶段目标、内容节奏与渠道协同方式。"],
       },
       {
         type: "split",
@@ -289,7 +289,7 @@ export const servicePages = {
     slug: "incubation",
     navLabel: "孵化培训服务",
     title: "孵化培训服务",
-    subtitle: "12 年精耕细作，500+ 实战项目演练，覆盖 0 到 $300,000,000 的广告投放量级，提供效果导向的策略及执行方案。",
+    subtitle: "自 2016 年深耕出海增长，近 10 年实践积累，覆盖从冷启动到规模化放量的广告投放经验，提供效果导向的策略及执行方案。",
     kicker: "从知识、资源到执行能力，帮助团队建立出海增长基础。",
     image: legacyAsset("incubation.jpg"),
     imageAlt: "Leadtop 孵化培训与一对一辅导",
@@ -320,14 +320,14 @@ export const servicePages = {
         ],
       },
     ],
-    related: ["ads", "ui", "socialmedia"],
+    related: ["consultation", "ads", "socialmedia"],
   },
 
   consultation: {
     slug: "consultation",
     navLabel: "顾问咨询服务",
     title: "顾问咨询服务",
-    subtitle: "12 年精耕细作，500+ 实战项目演练，覆盖 0 到 $300,000,000 的广告投放量级，提供效果导向的策略及执行方案。",
+    subtitle: "自 2016 年深耕出海增长，近 10 年实践积累，覆盖从冷启动到规模化放量的广告投放经验，提供效果导向的策略及执行方案。",
     kicker: "专业团队、跨平台认证与长期广告投放经验共同支持决策。",
     image: legacyAsset("consultation.png"),
     imageAlt: "Leadtop 顾问咨询服务团队",
@@ -341,7 +341,7 @@ export const servicePages = {
         imageAlt: "顾问团队共同制定数字营销方案",
         paragraphs: [
           "我们拥有 Google 官方一级代理专业资质，同时具有 Bing、Facebook、TikTok 等多平台营销能力认证证书，以及具有资深广告投放经验的专业团队、投放规划团队和产品技术支持团队。",
-          "我们会用优质的适配资源助力产品出海营销，确保产品的效果化与品牌化，帮助 ROAS 效果提升 800%。",
+          "我们会结合适配的媒体资源与策略能力助力产品出海营销，兼顾效果转化与品牌建设，围绕目标 ROAS 与获客成本建立持续优化机制。",
           "我们提供行业未来发展趋势报告、友商和竞品分析、多媒体全链路营销方案、多媒体渠道平台特点解析与组合打法、静态素材与动态素材创意结合、广告投放数据分析，以及周报、月报、季度报告和年度报告等阶梯型、周期性专业报告。",
         ],
       },
@@ -349,11 +349,11 @@ export const servicePages = {
         type: "process",
         title: "我们的服务流程",
         items: [
-          { title: "市场调研", points: ["品牌调研", "竞品调研", "产品调研", "消费者调研", "目标市场要素调研", "物联网行为分析调研", "市场定位调研", "商业模式调研"] },
+          { title: "市场调研", points: ["品牌调研", "竞品调研", "产品调研", "消费者调研", "目标市场要素调研", "互联网市场与用户行为调研", "市场定位调研", "商业模式调研"] },
           { title: "营销策略", points: ["品牌价值主张", "产品情感诉求", "产品定位战略", "渠道核算分析", "整合营销方案"] },
           { title: "效果追踪", points: ["效果追踪方式", "统计方式部署", "效果统计追踪"] },
           { title: "方案执行", points: ["线上方案执行", "线下方案执行", "新媒体策略执行"] },
-          { title: "团队培训", points: ["行业知识科普", "专业技能培训", "入场咨询答疑", "职责技能培训"] },
+          { title: "团队培训", points: ["行业知识科普", "专业技能培训", "日常咨询答疑", "职责技能培训"] },
           { title: "营销管理", points: ["营销组织架构", "岗位职责划分", "配套任务执行", "团队激励政策"] },
         ],
       },

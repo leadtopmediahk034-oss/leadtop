@@ -17,7 +17,6 @@ import {
   MapPin,
   Megaphone,
   Phone,
-  Sparkle,
   Strategy,
   Target,
   Timer,
@@ -458,7 +457,7 @@ export function AboutPage() {
             <h3>2026 H1</h3>
             <ul>
               <li>完成第一阶段增长验证</li>
-              <li>70% 的合作客户达到或完成 2025 全年业绩目标</li>
+              <li>围绕年度增长目标建立月度复盘与阶段校准机制，持续服务多家长期合作出海客户</li>
               <li>验证 Polaris Growth System 与 Helios Growth Engine 的商业价值</li>
             </ul>
             <h3>阶段成果</h3>
@@ -520,11 +519,11 @@ export function ContactPage() {
   const contacts = [
     {
       title: "电话",
-      lines: ["15058898105"],
+      lines: [{ text: "15058898105", href: "tel:15058898105" }],
       Icon: Phone,
     },
-    { title: "地址", lines: ["浙江省宁波市宁波中心 A 座"], Icon: MapPin },
-    { title: "邮箱", lines: ["service@leadtopmedia.com"], Icon: EnvelopeSimple },
+    { title: "地址", lines: [{ text: "浙江省宁波市宁波中心 A 座" }], Icon: MapPin },
+    { title: "邮箱", lines: [{ text: "service@leadtopmedia.com", href: "mailto:service@leadtopmedia.com" }], Icon: EnvelopeSimple },
   ];
 
   return (
@@ -552,7 +551,14 @@ export function ContactPage() {
               {contacts.map(({ title, lines, Icon }) => (
                 <article key={title}>
                   <Icon aria-hidden="true" size={27} weight="duotone" />
-                  <div><h3>{title}</h3>{lines.map((line) => <p key={line}>{line}</p>)}</div>
+                  <div>
+                    <h3>{title}</h3>
+                    {lines.map((line) => (
+                      <p key={line.text}>
+                        {line.href ? <a href={line.href}>{line.text}</a> : line.text}
+                      </p>
+                    ))}
+                  </div>
                 </article>
               ))}
             </div>

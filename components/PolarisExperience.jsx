@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Browser,
@@ -31,7 +32,7 @@ import {
   Wrench,
   YoutubeLogo,
   UserFocus,
-} from "@phosphor-icons/react/dist/ssr";
+} from "@phosphor-icons/react";
 
 import styles from "./PolarisExperience.module.css";
 import SystemAdvantageExplorer from "./SystemAdvantageExplorer";
@@ -352,11 +353,11 @@ function MiniVisual({ type, items }) {
           <span />
           <i />
         </div>
-        <form className={styles.quoteMock}>
+        <form className={styles.quoteMock} inert aria-hidden="true">
           {items.map((item) => (
-            <label key={item}>{item}<input aria-label={item} /></label>
+            <label key={item}>{item}<input aria-label={item} tabIndex={-1} /></label>
           ))}
-          <button type="button">Get A Quote</button>
+          <button type="button" tabIndex={-1}>Get A Quote</button>
         </form>
       </div>
     );
@@ -452,6 +453,7 @@ export default function PolarisExperience() {
 
   async function handleInquirySubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     setIsSubmitting(true);
     setFormStatus({ type: "pending", message: "正在提交网站信息..." });
@@ -675,7 +677,7 @@ export default function PolarisExperience() {
           <div className={styles.clip} aria-hidden="true" />
           <div className={styles.dossierTab} aria-hidden="true">Polaris Case Dossier</div>
           <div className={styles.caseTable}>
-            <strong>Recommended Case Format</strong>
+            <strong>B2B 行业阶段复盘框架（脱敏示例）</strong>
             <div className={styles.caseGrid}>
               {["行业", "原始问题", "Leadtop 动作", "结果指标"].map((item) => <b key={item}>{item}</b>)}
               {caseRows.map(({ industry, Icon, problem, action, results }) => (
@@ -687,6 +689,7 @@ export default function PolarisExperience() {
                 </div>
               ))}
             </div>
+            <Link className={styles.caseActionLink} href="/cases?type=B2B">查看阶段复盘案例</Link>
           </div>
           <div className={styles.proofCards}>
             {proofCards.map((card) => (
@@ -698,7 +701,7 @@ export default function PolarisExperience() {
               </article>
             ))}
           </div>
-          <div className={styles.confidentialStamp} aria-hidden="true">CASE<br />CONFIDENTIAL</div>
+          <div className={styles.confidentialStamp} aria-hidden="true">脱敏示例<br />仅供评估</div>
           <p className={styles.dossierNote}>Real pages. Real data. Real review. Real growth.</p>
         </div>
       </section>
@@ -720,7 +723,7 @@ export default function PolarisExperience() {
 
       <section id="diagnosis" className={`${styles.section} ${styles.diagnosis}`}>
         <form className={styles.form} onSubmit={handleInquirySubmit}>
-          <span className={styles.formMark} aria-hidden="true" />
+          <span className={styles.formEyebrow}>POLARIS B2B DIAGNOSIS</span>
           <h2>获取 B2B 独立站获客诊断</h2>
           <p>留下官网链接和当前问题，我们将从网站承接、广告结构、SEO/GEO、信任内容和询盘路径五个维度给出初步判断。</p>
           <input aria-hidden="true" autoComplete="off" hidden name="website_confirm" tabIndex={-1} type="text" />
@@ -728,6 +731,10 @@ export default function PolarisExperience() {
           <label><span>手机 / 微信</span><input autoComplete="tel" name="contact" type="text" placeholder="便于顾问联系你" required /></label>
           <label><span>官网链接</span><input autoComplete="url" name="website" type="url" placeholder="https://www.yourdomain.com" required /></label>
           <label><span>当前问题</span><textarea name="problem" rows="4" placeholder="尽量详细描述，帮助我们更准确诊断" /></label>
+          <label className={styles.consentRow}>
+            <input name="consent" type="checkbox" value="true" required />
+            <span>我已阅读并同意 <Link href="/privacy">《隐私政策》</Link>，授权 Leadtop 仅用于本次咨询与方案沟通。</span>
+          </label>
           <button disabled={isSubmitting} type="submit">{isSubmitting ? "提交中..." : "提交网站，获取获客诊断"}</button>
           {formStatus && <output className={`${styles.formStatus} ${formStatus.type === "error" ? styles.formStatusError : ""}`} aria-live="polite">{formStatus.message}</output>}
           <small>提交后，Leadtop 将先判断关键问题，再与你沟通适合的增长优先级。</small>

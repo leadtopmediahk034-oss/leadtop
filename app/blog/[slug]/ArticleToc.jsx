@@ -71,20 +71,35 @@ export function ArticleToc({ headings, mobile = false }) {
 }
 
 export function ShareActions({ title, url }) {
-  const [copied, setCopied] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState("");
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
 
+  const showFeedback = (message) => {
+    setShareFeedback(message);
+    window.setTimeout(() => setShareFeedback(""), 2200);
+  };
+
   const copyLink = async () => {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("clipboard unavailable");
+      }
+      await navigator.clipboard.writeText(url);
+      showFeedback("已复制");
+    } catch {
+      showFeedback("请手动复制");
+    }
   };
 
   const nativeShare = async () => {
     if (navigator.share) {
-      await navigator.share({ title, url });
-      return;
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
     }
     await copyLink();
   };
@@ -94,7 +109,7 @@ export function ShareActions({ title, url }) {
       <span>分享</span>
       <a aria-label="分享到 LinkedIn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} rel="noreferrer" target="_blank"><LinkedinLogo aria-hidden="true" size={17} weight="bold" /></a>
       <a aria-label="分享到 X" href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`} rel="noreferrer" target="_blank"><XLogo aria-hidden="true" size={17} weight="bold" /></a>
-      <button aria-label={copied ? "链接已复制" : "复制文章链接"} onClick={copyLink} type="button"><LinkSimple aria-hidden="true" size={17} weight="bold" /><span className={styles.shareStatus}>{copied ? "已复制" : ""}</span></button>
+      <button aria-label={shareFeedback === "已复制" ? "链接已复制" : "复制文章链接"} onClick={copyLink} type="button"><LinkSimple aria-hidden="true" size={17} weight="bold" /><span aria-live="polite" className={styles.shareStatus}>{shareFeedback}</span></button>
       <button aria-label="打开系统分享" className={styles.nativeShare} onClick={nativeShare} type="button"><ShareNetwork aria-hidden="true" size={17} weight="bold" /></button>
     </div>
   );

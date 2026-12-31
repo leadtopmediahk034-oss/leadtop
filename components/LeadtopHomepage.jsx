@@ -6,12 +6,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChartLineUp,
-  CaretDown,
   Check,
   Code,
   Database,
   GlobeHemisphereWest,
-  List,
   MagnifyingGlass,
   Megaphone,
   PenNib,
@@ -19,15 +17,11 @@ import {
   Target,
   TrendUp,
   UserFocus,
-  X,
 } from "@phosphor-icons/react";
 
 import styles from "./LeadtopHomepage.module.css";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { submitInquiry } from "../lib/inquiry-client";
-
-const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX || "";
-const withAssetPrefix = (path) => `${assetPrefix}${path}`;
 
 const partners = [
   { name: "Google Ads", image: "/leadtop/brands/google-ads.svg", width: 180, height: 56 },
@@ -149,7 +143,6 @@ const teamRoles = [
   ["数据分析", Database],
 ];
 
-// Replace copy and metrics with approved case evidence before publishing.
 const successStories = [
   {
     name: "精密制造企业", category: "B2B · 工业制造", market: "欧美市场",
@@ -188,13 +181,12 @@ function CtaArrow() {
 }
 
 export default function LeadtopHomepage() {
-  const [activeCapability, setActiveCapability] = useState(6);
   const [formStatus, setFormStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const ActiveCapabilityIcon = capabilities[activeCapability].Icon;
 
   async function handleInquirySubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     setIsSubmitting(true);
     setFormStatus({ type: "pending", message: "正在提交增长评估信息..." });
@@ -211,14 +203,14 @@ export default function LeadtopHomepage() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <a className={styles.skipLink} href="#main-content">跳到主要内容</a>
       <SiteHeader isHomepage />
 
-      <div id="main-content" />
+      <main id="main-content">
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroMedia} aria-hidden="true">
-          <Image alt="" fill loading="eager" priority sizes="100vw" src={withAssetPrefix("/leadtop/hero/homepage-banner-independent-growth.png")} />
+          <Image alt="" fill loading="eager" priority sizes="100vw" src="/leadtop/hero/homepage-banner-independent-growth.png" />
         </div>
         <div className={styles.heroCopy} data-reveal>
           <span className={styles.eyebrow}>Leadtop Digital Marketing</span>
@@ -257,7 +249,7 @@ export default function LeadtopHomepage() {
                   <div className={styles.outcomes}>{system.outcomes.map((item) => <span key={item}>{item}</span>)}</div>
                   <Link className={styles.systemLink} href={system.href}>{system.cta}<ArrowRight size={17} weight="bold" /></Link>
                 </div>
-                <div className={styles.systemImage}><Image alt={`${system.name} 增长场景`} fill sizes="(max-width: 760px) 100vw, 35vw" src={withAssetPrefix(system.image)} /></div>
+                <div className={styles.systemImage}><Image alt={`${system.name} 增长场景`} fill sizes="(max-width: 760px) 100vw, 35vw" src={system.image} /></div>
               </div>
             </article>
           ))}
@@ -283,7 +275,7 @@ export default function LeadtopHomepage() {
                 <p>{item.detail}</p>
                 <a href="#diagnosis">配置这项能力<ArrowRight size={16} weight="bold" /></a>
               </div>
-              <div className={styles.capabilityCardMedia}><Image alt={`${item.title}示意`} fill sizes="(max-width: 760px) 100vw, 52vw" src={withAssetPrefix(item.image)} /></div>
+              <div className={styles.capabilityCardMedia}><Image alt={`${item.title}示意`} fill sizes="(max-width: 760px) 100vw, 52vw" src={item.image} /></div>
             </article>
           ))}
         </div>
@@ -296,7 +288,7 @@ export default function LeadtopHomepage() {
         <div className={styles.methodHeading} data-reveal><h2 id="method-title">从增长约束出发，<br />以阶段治理保障持续交付</h2><p>每一项投入都有验证假设，每一轮复盘都形成下一步决策。</p></div>
         <div className={styles.methodLayout}>
           <div className={styles.methodSteps}>{methodSteps.map(([title, copy, output], index) => <article key={title} data-reveal><span>0{index + 1}</span><div><h3>{title}</h3><strong>{copy}</strong><p>{output}</p></div></article>)}</div>
-          <div className={styles.delivery} data-reveal><div className={styles.deliveryLine} />{deliveryPhases.map(([label, title, copy, image]) => <article key={label}><span>{label}</span><h3>{title}</h3><p>{copy}</p><div><Image alt={`${title}交付阶段`} fill sizes="(max-width: 760px) 100vw, 18vw" src={withAssetPrefix(image)} /></div></article>)}</div>
+          <div className={styles.delivery} data-reveal><div className={styles.deliveryLine} />{deliveryPhases.map(([label, title, copy, image]) => <article key={label}><span>{label}</span><h3>{title}</h3><p>{copy}</p><div><Image alt={`${title}交付阶段`} fill sizes="(max-width: 760px) 100vw, 18vw" src={image} /></div></article>)}</div>
         </div>
         <div className={styles.teamRail} data-reveal><strong>专业协作能力</strong>{teamRoles.map(([role, Icon]) => <span key={role}><Icon size={23} weight="light" />{role}</span>)}</div>
       </section>
@@ -307,7 +299,7 @@ export default function LeadtopHomepage() {
       </section>
 
       <section className={styles.diagnosis} id="diagnosis" aria-labelledby="diagnosis-title">
-        <div className={styles.diagnosisBackdrop} aria-hidden="true"><Image alt="" fill sizes="100vw" src={withAssetPrefix("/helios/assets/diagnosis.png")} /></div>
+        <div className={styles.diagnosisBackdrop} aria-hidden="true"><Image alt="" fill sizes="100vw" src="/helios/assets/diagnosis.png" /></div>
         <div className={styles.diagnosisCopy} data-reveal><span className={styles.eyebrow}>START WITH THE PRIMARY CONSTRAINT</span><h2 id="diagnosis-title">先识别主要增长约束，<br />再确定下一阶段投入</h2><p>Leadtop 将从流量、页面、信任、内容与数据五个维度进行初步判断。</p><div className={styles.diagnosisMap}><div>{["流量", "页面", "信任", "内容", "数据"].map((item) => <span key={item}><Check size={16} weight="bold" />{item}</span>)}</div><ArrowRight size={24} /><div>{["约束判断", "优先环节", "系统建议", "信息清单"].map((item) => <span key={item}>{item}</span>)}</div></div></div>
         <form className={styles.form} onSubmit={handleInquirySubmit} data-reveal>
           <h3>获取初步增长判断</h3>
@@ -320,14 +312,16 @@ export default function LeadtopHomepage() {
             <label className={styles.formWide}><span>官网或店铺链接 <small>选填</small></span><input name="website" placeholder="https://" type="url" autoComplete="url" /></label>
             <label className={styles.formWide}><span>当前最需要解决的问题 <em>*</em></span><select name="problem" defaultValue="" required><option value="" disabled>请选择主要问题</option><option>B2B 询盘不足或质量不稳定</option><option>广告获客成本或 ROI 波动</option><option>独立站转化率偏低</option><option>SEO / GEO 尚未形成增长</option><option>复购与 LTV 不足</option><option>品牌内容与信任不足</option><option>数据追踪与归因不清</option></select></label>
           </div>
+          <label className={styles.consentRow}><input name="consent" type="checkbox" value="true" required /><span>我已阅读并同意 <Link href="/privacy">《隐私政策》</Link>，授权 Leadtop 仅用于本次咨询与方案沟通。</span></label>
           <button disabled={isSubmitting} type="submit">{isSubmitting ? "提交中..." : "评估我的增长优先级"}<CtaArrow /></button>
           {formStatus && <output className={`${styles.formStatus} ${formStatus.type === "error" ? styles.formStatusError : ""}`} aria-live="polite">{formStatus.message}</output>}
           <p className={styles.formNote}><ShieldCheck size={16} weight="light" />提交信息不代表签约，相关信息仅用于本次业务判断与后续沟通。</p>
         </form>
       </section>
+      </main>
 
       <SiteFooter isHomepage />
-    </main>
+    </div>
   );
 }
 
@@ -351,13 +345,14 @@ function SuccessStories() {
           const offset = (index - active + successStories.length) % successStories.length;
           const selected = offset === 0;
           return <article key={story.name} className={`${styles.storyCard} ${selected ? styles.storyActive : offset === 1 ? styles.storyNext : styles.storyPrevious}`} aria-hidden={!selected} inert={!selected} aria-roledescription="幻灯片" aria-label={`${index + 1} / 3：${story.name}`}>
-            <div className={styles.storyImageLabel}><span>{story.name}</span></div><div className={styles.storyImage}><Image src={withAssetPrefix(story.image)} alt={`${story.name}案例场景`} fill sizes="(max-width: 760px) 85vw, 680px" /></div>
+            <div className={styles.storyImageLabel}><span>{story.name}</span></div><div className={styles.storyImage}><Image src={story.image} alt={`${story.name}案例场景`} fill sizes="(max-width: 760px) 85vw, 680px" /></div>
             <div className={styles.storyBody}><div className={styles.storyTags}><span>{story.category}</span><span>{story.market}</span></div><h3>{story.title}</h3><p>{story.copy}</p><Link href={story.href}>{story.link}<ArrowRight size={18} /></Link></div>
             <div className={styles.storyMetrics}>{story.metrics.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
           </article>;
         })}
       </div>
       <div className={styles.storiesControls}><button type="button" onClick={() => move(-1)} aria-label="上一个案例"><ArrowRight size={21} /></button><p aria-live="polite" aria-atomic="true"><strong>0{active + 1}</strong><span>/ 03</span><span className={styles.storiesCurrent}>{successStories[active].name}</span></p><button type="button" onClick={() => move(1)} aria-label="下一个案例"><ArrowRight size={21} /></button></div>
+      <p className={styles.storiesDisclaimer}>* 以上为历史合作项目阶段复盘个案，因行业与基础条件不同，不构成统一业绩承诺。</p>
     </section>
   );
 }
@@ -365,7 +360,7 @@ function SuccessStories() {
 function PartnerLogo({ partner }) {
   const logo = partner.remote
     ? <img alt={partner.name} src={partner.image} />
-    : <Image alt={partner.name} height={partner.height} src={withAssetPrefix(partner.image)} width={partner.width} />;
+    : <Image alt={partner.name} height={partner.height} src={partner.image} width={partner.width} />;
 
   if (partner.href) {
     return <a aria-label={`查看 ${partner.name} 官方合作伙伴页面`} className={styles.partnerLogo} href={partner.href} rel="noopener noreferrer" target="_blank">{logo}</a>;

@@ -1,0 +1,38 @@
+# Leadtop 数字营销 (LeadtopMedia)
+
+> 宁波领拓营销策划有限公司（Leadtop，成立于 2016 年）是面向中国出海企业的独立站增长运营伙伴。通过 Polaris（B2B 外贸独立站询盘增长系统）与 Helios（B2C/DTC 独立站增长引擎）两套增长系统，协同独立站建设、付费媒体投放、SEO / GEO（AI 搜索优化）、CRO 转化率优化、社媒与创意内容、用户留存及数据追踪。
+
+- 官网：https://www.leadtopmedia.com
+- 总部地址：浙江省宁波市宁波中心 A 座
+- 联系邮箱：service@leadtopmedia.com
+- 联系电话：15058898105
+- 官方合作伙伴资质：Google Ads Partner、Criteo Partner、Shopify Plus Partner
+
+## 核心增长系统
+
+- [首页](https://www.leadtopmedia.com/): Leadtop 双增长系统总览、能力配置、成功案例、合作流程与常见问题。
+- [Polaris Growth System（B2B 外贸独立站询盘增长系统）](https://www.leadtopmedia.com/polaris): 面向 B2B 外贸与制造企业，围绕高质量海外询盘（MQL、Pipeline、CPL/CVR），整合 WordPress 转化型建站、Google Ads、SEO/GEO、落地页、CRO 与品牌信任背书。
+- [Helios Growth Engine（B2C/DTC 独立站增长引擎）](https://www.leadtopmedia.com/helios): 面向 B2C/DTC 品牌，围绕流量、转化、留存与数据四大核心能力，改善 GMV、MER、CAC、CVR、AOV 与 LTV。
+
+## 专项服务
+
+- [网站建设](https://www.leadtopmedia.com/services/websitedesign): B2B WordPress 与 B2C/DTC Shopify / Shopify Plus 独立站建设。
+- [媒体流量采买](https://www.leadtopmedia.com/services/mediabuy): Google、Bing、Facebook/Meta、LinkedIn、TikTok、Pinterest、Criteo、Yandex 等跨平台媒体采买与预算策略。
+- [广告代投运营](https://www.leadtopmedia.com/services/ads): 搜索广告、社交广告与效果营销全链路代运营。
+- [视觉创意设计](https://www.leadtopmedia.com/services/ui): UI/UX 设计、品牌视觉、广告素材与视频创意制作。
+- [社交媒体运营](https://www.leadtopmedia.com/services/socialmedia): 海外社媒策略、内容创作、达人/UGC 协同与数据评估。
+- [孵化培训服务](https://www.leadtopmedia.com/services/incubation): 线上/线下专业培训、一对一孵化与团队出海能力体系搭建。
+- [顾问咨询服务](https://www.leadtopmedia.com/services/consultation): 市场调研、营销策略、效果追踪、团队培训与营销管理顾问。
+
+## 案例、洞察与公司信息
+
+- [成功案例](https://www.leadtopmedia.com/cases): 工业制造（B2B）、智能家居（DTC）、户外生活方式（品牌出海）等历史合作项目阶段复盘个案。注：因行业、预算与基础条件不同，历史个案不构成统一业绩承诺。
+- [新闻资讯与增长洞察](https://www.leadtopmedia.com/blog): 独立站、Google Ads、SEO/GEO、内容转化与全球品牌增长文章。
+- [关于领拓](https://www.leadtopmedia.com/aboutus): 2016—2030 发展历程、核心业务、官方合作伙伴资质与企业文化。
+- [联系我们](https://www.leadtopmedia.com/contactus): 预约独立站增长咨询与诊断，提交业务需求。
+
+## 法律与站点信息
+
+- [隐私政策](https://www.leadtopmedia.com/privacy): 咨询表单信息收集范围、使用目的、存储安全、Cookie / sessionStorage 说明及用户权利。
+- [使用条款](https://www.leadtopmedia.com/terms): 服务范围说明、知识产权、案例数据免责声明、禁止行为与责任边界。
+- [XML 站点地图](https://www.leadtopmedia.com/sitemap.xml): 完整可索引页面列表。

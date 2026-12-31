@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Leadtop_Inquiries {
+	const VERSION     = '1.1.8';
 	const POST_TYPE   = 'leadtop_inquiry';
 	const API_ROLE    = 'leadtop_inquiry_api';
 	const OPTION_KEY  = 'leadtop_inquiries_options';
@@ -68,7 +69,7 @@ final class Leadtop_Inquiries {
 		add_action( 'leadtop_send_inquiry_notification', array( $this, 'send_scheduled_notification' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
 		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'save_admin_fields' ) );
-		add_action( 'save_post_post', array( $this, 'notify_content_change' ), 20, 3 );
+		add_action( 'transition_post_status', array( $this, 'notify_content_change' ), 20, 3 );
 		add_action( 'before_delete_post', array( $this, 'notify_content_deletion' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_menu', array( $this, 'register_settings_page' ) );
@@ -237,7 +238,7 @@ final class Leadtop_Inquiries {
 			'maxLength'         => 2048,
 			'sanitize_callback' => 'esc_url_raw',
 			'validate_callback' => function ( $value ) {
-				return '' === $value || (bool) wp_http_validate_url( $value );
+				return $this->validate_http_url( $value, 2048 );
 			},
 		);
 
@@ -247,7 +248,7 @@ final class Leadtop_Inquiries {
 			'maxLength'         => 254,
 			'sanitize_callback' => 'sanitize_email',
 			'validate_callback' => function ( $value ) {
-				return '' === $value || is_email( $value );
+				return is_string( $value ) && strlen( $value ) <= 254 && ( '' === $value || (bool) is_email( $value ) );
 			},
 		);
 
@@ -258,7 +259,7 @@ final class Leadtop_Inquiries {
 				'maxLength'         => 2048,
 				'sanitize_callback' => 'esc_url_raw',
 				'validate_callback' => function ( $value ) {
-					return '' === $value || (bool) wp_http_validate_url( $value );
+					return $this->validate_http_url( $value, 2048 );
 				},
 			);
 		}
@@ -279,6 +280,35 @@ final class Leadtop_Inquiries {
 		);
 
 		return $args;
+	}
+
+	/**
+	 * Validate an optional HTTP(S) URL locally without performing DNS lookups.
+	 *
+	 * @param mixed $value      Raw value.
+	 * @param int   $max_length Maximum allowed byte length.
+	 * @return bool
+	 */
+	private function validate_http_url( $value, $max_length = 2048 ) {
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+		if ( '' === $value ) {
+			return true;
+		}
+		if ( strlen( $value ) > $max_length ) {
+			return false;
+		}
+
+		$parts = wp_parse_url( $value );
+		if ( ! is_array( $parts ) ) {
+			return false;
+		}
+
+		$scheme = isset( $parts['scheme'] ) ? strtolower( (string) $parts['scheme'] ) : '';
+		$host   = isset( $parts['host'] ) ? (string) $parts['host'] : '';
+
+		return in_array( $scheme, array( 'http', 'https' ), true ) && '' !== $host;
 	}
 
 	/**
@@ -688,11 +718,28 @@ final class Leadtop_Inquiries {
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => function ( $input ) {
+					$existing         = get_option( self::OPTION_KEY, array() );
+					$existing         = is_array( $existing ) ? $existing : array();
+					$existing_secret  = isset( $existing['revalidate_secret'] ) ? (string) $existing['revalidate_secret'] : '';
+					$submitted_secret = isset( $input['revalidate_secret'] ) ? trim( sanitize_text_field( (string) $input['revalidate_secret'] ) ) : '';
+
+					$revalidate_url = isset( $input['revalidate_url'] ) ? esc_url_raw( trim( (string) $input['revalidate_url'] ) ) : '';
+					if ( '' !== $revalidate_url && ! $this->is_allowed_revalidate_url( $revalidate_url ) ) {
+						add_settings_error(
+							self::OPTION_KEY,
+							'leadtop_invalid_revalidate_url',
+							'博客刷新地址必须使用 HTTPS 且主机名位于允许列表中（如 https://www.leadtopmedia.com/api/revalidate）。'
+						);
+						$revalidate_url = isset( $existing['revalidate_url'] ) && $this->is_allowed_revalidate_url( $existing['revalidate_url'] )
+							? (string) $existing['revalidate_url']
+							: '';
+					}
+
 					return array(
-						'notify'             => empty( $input['notify'] ) ? '0' : '1',
-						'recipients'          => isset( $input['recipients'] ) ? $this->sanitize_recipient_list( $input['recipients'] ) : '',
-						'revalidate_url'      => isset( $input['revalidate_url'] ) ? esc_url_raw( $input['revalidate_url'] ) : '',
-						'revalidate_secret'   => isset( $input['revalidate_secret'] ) ? sanitize_text_field( $input['revalidate_secret'] ) : '',
+						'notify'            => empty( $input['notify'] ) ? '0' : '1',
+						'recipients'        => isset( $input['recipients'] ) ? $this->sanitize_recipient_list( $input['recipients'] ) : '',
+						'revalidate_url'    => $revalidate_url,
+						'revalidate_secret' => '' !== $submitted_secret ? $submitted_secret : $existing_secret,
 					);
 				},
 				'default'           => array( 'notify' => '1', 'recipients' => $this->default_recipient_list(), 'revalidate_url' => '', 'revalidate_secret' => '' ),
@@ -701,7 +748,7 @@ final class Leadtop_Inquiries {
 	}
 
 	/**
-	 * Preserve existing settings and append the default recipients once.
+	 * Seed default settings on first install without overwriting admin-edited recipients on upgrades.
 	 *
 	 * @return void
 	 */
@@ -710,15 +757,18 @@ final class Leadtop_Inquiries {
 			return;
 		}
 
-		$options = wp_parse_args(
-			get_option( self::OPTION_KEY, array() ),
-			array( 'notify' => '1', 'recipients' => '', 'revalidate_url' => '', 'revalidate_secret' => '' )
-		);
-		$options['recipients'] = $this->sanitize_recipient_list(
-			implode( ', ', array_filter( array( $options['recipients'], get_option( 'admin_email' ), self::DEFAULT_NOTIFICATION_RECIPIENT ) ) )
-		);
+		if ( false === get_option( self::OPTION_KEY, false ) ) {
+			add_option(
+				self::OPTION_KEY,
+				array(
+					'notify'            => '1',
+					'recipients'        => $this->default_recipient_list(),
+					'revalidate_url'    => '',
+					'revalidate_secret' => '',
+				)
+			);
+		}
 
-		update_option( self::OPTION_KEY, $options );
 		update_option( self::OPTION_VERSION_KEY, LEADTOP_INQUIRIES_VERSION );
 	}
 
@@ -731,10 +781,16 @@ final class Leadtop_Inquiries {
 		if ( ! current_user_can( 'manage_leadtop_inquiries' ) ) {
 			return;
 		}
-		$options = wp_parse_args( get_option( self::OPTION_KEY, array() ), array( 'notify' => '1', 'recipients' => $this->default_recipient_list(), 'revalidate_url' => '', 'revalidate_secret' => '' ) );
+		$options          = wp_parse_args( get_option( self::OPTION_KEY, array() ), array( 'notify' => '1', 'recipients' => $this->default_recipient_list(), 'revalidate_url' => '', 'revalidate_secret' => '' ) );
+		$has_const_secret = $this->has_constant_revalidate_secret();
+		$has_db_secret    = ! empty( $options['revalidate_secret'] );
+		$secret_placeholder = $has_const_secret
+			? '已通过 wp-config.php 常量配置'
+			: ( $has_db_secret ? '已保存密钥（留空保持不变）' : '请输入共享刷新密钥' );
 		?>
 		<div class="wrap leadtop-settings">
 			<h1>Leadtop 询盘设置</h1>
+			<?php settings_errors( self::OPTION_KEY ); ?>
 			<form action="options.php" method="post">
 				<?php settings_fields( 'leadtop_inquiries_settings' ); ?>
 				<table class="form-table" role="presentation">
@@ -748,11 +804,23 @@ final class Leadtop_Inquiries {
 					</tr>
 					<tr>
 						<th scope="row"><label for="leadtop-revalidate-url">博客刷新地址</label></th>
-						<td><input class="regular-text code" id="leadtop-revalidate-url" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[revalidate_url]" type="url" value="<?php echo esc_attr( $options['revalidate_url'] ); ?>" placeholder="https://example.com/api/revalidate"><p class="description">文章发布、更新、移入回收站或删除后通知 Next.js 清理缓存。</p></td>
+						<td><input class="regular-text code" id="leadtop-revalidate-url" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[revalidate_url]" type="url" value="<?php echo esc_attr( $options['revalidate_url'] ); ?>" placeholder="https://www.leadtopmedia.com/api/revalidate"><p class="description">文章发布、更新、取消发布或删除后通知 Next.js 清理缓存。仅允许 HTTPS 及受信任主机名。</p></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="leadtop-revalidate-secret">博客刷新密钥</label></th>
-						<td><input class="regular-text" id="leadtop-revalidate-secret" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[revalidate_secret]" type="password" value="<?php echo esc_attr( $options['revalidate_secret'] ); ?>" autocomplete="new-password"><p class="description">必须与 Next.js 的 WORDPRESS_REVALIDATE_SECRET 环境变量完全一致。</p></td>
+						<td>
+							<input class="regular-text" id="leadtop-revalidate-secret" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[revalidate_secret]" type="password" value="" placeholder="<?php echo esc_attr( $secret_placeholder ); ?>" autocomplete="new-password">
+							<p class="description">
+								<?php if ( $has_const_secret ) : ?>
+									<strong>当前状态：已通过 PHP 常量 <code>LEADTOP_REVALIDATE_SECRET</code> 配置（优先于数据库设置）。</strong>
+								<?php elseif ( $has_db_secret ) : ?>
+									<strong>当前状态：已配置密钥。</strong>出于安全原因不回显已保存的密钥；留空保存将保留现有密钥，输入新值可更新。
+								<?php else : ?>
+									<strong>当前状态：未配置。</strong>可在下方输入，或在 <code>wp-config.php</code> 中定义 <code>LEADTOP_REVALIDATE_SECRET</code> 常量（推荐）。
+								<?php endif; ?>
+								必须与 Next.js 的 <code>WORDPRESS_REVALIDATE_SECRET</code> 环境变量完全一致。
+							</p>
+						</td>
 					</tr>
 				</table>
 				<?php submit_button(); ?>
@@ -766,25 +834,30 @@ final class Leadtop_Inquiries {
 	}
 
 	/**
-	 * Notify Next.js when a public blog post changes.
+	 * Notify Next.js when a published blog post is created, updated, or unpublished.
 	 *
-	 * @param int     $post_id Post ID.
-	 * @param WP_Post $post    Post object.
-	 * @param bool    $update  Whether this is an update.
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Previous post status.
+	 * @param WP_Post $post       Post object.
 	 * @return void
 	 */
-	public function notify_content_change( $post_id, $post, $update ) {
-		unset( $update );
-		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+	public function notify_content_change( $new_status, $old_status, $post ) {
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type ) {
+			return;
+		}
+		if ( wp_is_post_revision( $post->ID ) || wp_is_post_autosave( $post->ID ) ) {
+			return;
+		}
+		if ( 'publish' !== $new_status && 'publish' !== $old_status ) {
 			return;
 		}
 
 		$this->send_revalidation_webhook(
 			array(
-				'action'  => 'publish' === $post->post_status ? 'upsert' : 'unpublish',
-				'post_id' => (int) $post_id,
+				'action'  => 'publish' === $new_status ? 'upsert' : 'unpublish',
+				'post_id' => (int) $post->ID,
 				'slug'    => $post->post_name,
-				'status'  => $post->post_status,
+				'status'  => $new_status,
 			)
 		);
 	}
@@ -800,6 +873,9 @@ final class Leadtop_Inquiries {
 		if ( ! $post || 'post' !== $post->post_type ) {
 			return;
 		}
+		if ( ! in_array( $post->post_status, array( 'publish', 'trash' ), true ) ) {
+			return;
+		}
 
 		$this->send_revalidation_webhook(
 			array(
@@ -812,24 +888,91 @@ final class Leadtop_Inquiries {
 	}
 
 	/**
+	 * Check whether the revalidation secret is provided via PHP constant.
+	 *
+	 * @return bool
+	 */
+	private function has_constant_revalidate_secret() {
+		return defined( 'LEADTOP_REVALIDATE_SECRET' ) && is_string( LEADTOP_REVALIDATE_SECRET ) && '' !== trim( LEADTOP_REVALIDATE_SECRET );
+	}
+
+	/**
+	 * Resolve the active revalidation secret, preferring the PHP constant over DB storage.
+	 *
+	 * @param array<string,mixed>|null $options Optional preloaded plugin options.
+	 * @return string
+	 */
+	private function get_revalidate_secret( $options = null ) {
+		if ( $this->has_constant_revalidate_secret() ) {
+			return trim( LEADTOP_REVALIDATE_SECRET );
+		}
+
+		if ( null === $options ) {
+			$options = get_option( self::OPTION_KEY, array() );
+		}
+
+		return isset( $options['revalidate_secret'] ) ? (string) $options['revalidate_secret'] : '';
+	}
+
+	/**
+	 * Verify that a webhook URL uses HTTPS and targets an allowed host.
+	 *
+	 * @param mixed $url Webhook URL.
+	 * @return bool
+	 */
+	private function is_allowed_revalidate_url( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return false;
+		}
+
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) ) {
+			return false;
+		}
+
+		$scheme = isset( $parts['scheme'] ) ? strtolower( (string) $parts['scheme'] ) : '';
+		$host   = isset( $parts['host'] ) ? strtolower( (string) $parts['host'] ) : '';
+		if ( 'https' !== $scheme || '' === $host ) {
+			return false;
+		}
+
+		$allowed_hosts = apply_filters(
+			'leadtop_inquiries_allowed_revalidate_hosts',
+			array( 'leadtopmedia.com', 'www.leadtopmedia.com' )
+		);
+		if ( ! is_array( $allowed_hosts ) ) {
+			$allowed_hosts = array( 'leadtopmedia.com', 'www.leadtopmedia.com' );
+		}
+		$allowed_hosts = array_map( 'strtolower', array_filter( $allowed_hosts, 'is_string' ) );
+
+		return in_array( $host, $allowed_hosts, true );
+	}
+
+	/**
 	 * Send an authenticated, non-blocking cache refresh request.
 	 *
 	 * @param array<string,mixed> $payload Webhook body.
 	 * @return void
 	 */
 	private function send_revalidation_webhook( $payload ) {
-		$options = wp_parse_args( get_option( self::OPTION_KEY, array() ), array( 'revalidate_url' => '', 'revalidate_secret' => '' ) );
-		if ( empty( $options['revalidate_url'] ) || empty( $options['revalidate_secret'] ) ) {
+		$options           = wp_parse_args( get_option( self::OPTION_KEY, array() ), array( 'revalidate_url' => '', 'revalidate_secret' => '' ) );
+		$revalidate_url    = isset( $options['revalidate_url'] ) ? (string) $options['revalidate_url'] : '';
+		$revalidate_secret = $this->get_revalidate_secret( $options );
+
+		if ( '' === $revalidate_url || '' === $revalidate_secret ) {
+			return;
+		}
+		if ( ! $this->is_allowed_revalidate_url( $revalidate_url ) ) {
 			return;
 		}
 
-		wp_remote_post(
-			$options['revalidate_url'],
+		wp_safe_remote_post(
+			$revalidate_url,
 			array(
 				'timeout'  => 3,
 				'blocking' => false,
 				'headers'  => array(
-					'Authorization' => 'Bearer ' . $options['revalidate_secret'],
+					'Authorization' => 'Bearer ' . $revalidate_secret,
 					'Content-Type'  => 'application/json',
 				),
 				'body'     => wp_json_encode( $payload ),
@@ -920,7 +1063,7 @@ final class Leadtop_Inquiries {
 
 		$subject = sprintf( '[Leadtop 新询盘] %s%s', isset( $data['name'] ) ? $data['name'] : '未知联系人', empty( $data['company'] ) ? '' : ' · ' . $data['company'] );
 		$lines   = array( 'Leadtop 官网收到一条新询盘：', '' );
-		foreach ( array( 'name', 'company', 'contact', 'phone', 'wechat', 'email', 'website', 'business_type', 'problem', 'needs', 'form_type', 'source_page', 'landing_url', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content' ) as $field ) {
+		foreach ( array( 'name', 'company', 'contact', 'phone', 'wechat', 'email', 'website', 'product', 'business_type', 'problem', 'needs', 'form_type', 'source_page', 'landing_url', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content' ) as $field ) {
 			if ( ! empty( $data[ $field ] ) ) {
 				$lines[] = $this->field_labels[ $field ] . '：' . $data[ $field ];
 			}
@@ -931,7 +1074,10 @@ final class Leadtop_Inquiries {
 
 		$headers = array();
 		if ( ! empty( $data['email'] ) && is_email( $data['email'] ) ) {
-			$headers[] = 'Reply-To: ' . sanitize_text_field( $data['name'] ) . ' <' . sanitize_email( $data['email'] ) . '>';
+			$reply_to = sanitize_email( $data['email'] );
+			if ( '' !== $reply_to ) {
+				$headers[] = 'Reply-To: ' . $reply_to;
+			}
 		}
 
 		$sent = wp_mail( $recipients, $subject, implode( "\n", $lines ), $headers );
@@ -950,16 +1096,6 @@ final class Leadtop_Inquiries {
 		}
 		check_admin_referer( 'leadtop_export_inquiries' );
 
-		$inquiries = get_posts(
-			array(
-				'post_type'      => self::POST_TYPE,
-				'post_status'    => array( 'private', 'publish' ),
-				'posts_per_page' => -1,
-				'orderby'        => 'date',
-				'order'          => 'DESC',
-			)
-		);
-
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="leadtop-inquiries-' . gmdate( 'Y-m-d' ) . '.csv"' );
@@ -972,22 +1108,44 @@ final class Leadtop_Inquiries {
 		$headers = array_merge( array( 'ID', '提交时间', '状态', '负责人' ), array_values( $this->field_labels ), array( '跟进备注', '隐私同意' ) );
 		fputcsv( $output, $headers );
 
-		foreach ( $inquiries as $inquiry ) {
-			$status   = get_post_meta( $inquiry->ID, '_leadtop_status', true ) ?: 'new';
-			$statuses = $this->statuses();
-			$row      = array(
-				$inquiry->ID,
-				get_post_time( 'Y-m-d H:i:s', false, $inquiry ),
-				isset( $statuses[ $status ] ) ? $statuses[ $status ] : $status,
-				get_post_meta( $inquiry->ID, '_leadtop_owner', true ),
+		$statuses = $this->statuses();
+		$paged    = 1;
+
+		do {
+			$query = new WP_Query(
+				array(
+					'post_type'              => self::POST_TYPE,
+					'post_status'            => array( 'private', 'publish' ),
+					'posts_per_page'         => 200,
+					'paged'                  => $paged,
+					'orderby'                => 'date',
+					'order'                  => 'DESC',
+					'no_found_rows'          => false,
+					'update_post_term_cache' => false,
+				)
 			);
-			foreach ( array_keys( $this->field_labels ) as $field ) {
-				$row[] = $this->csv_safe( get_post_meta( $inquiry->ID, '_leadtop_' . $field, true ) );
+
+			foreach ( $query->posts as $inquiry ) {
+				$status       = get_post_meta( $inquiry->ID, '_leadtop_status', true ) ?: 'new';
+				$status_label = isset( $statuses[ $status ] ) ? $statuses[ $status ] : $status;
+				$row          = array(
+					$inquiry->ID,
+					$this->csv_safe( get_post_time( 'Y-m-d H:i:s', false, $inquiry ) ),
+					$this->csv_safe( $status_label ),
+					$this->csv_safe( get_post_meta( $inquiry->ID, '_leadtop_owner', true ) ),
+				);
+				foreach ( array_keys( $this->field_labels ) as $field ) {
+					$row[] = $this->csv_safe( get_post_meta( $inquiry->ID, '_leadtop_' . $field, true ) );
+				}
+				$row[] = $this->csv_safe( get_post_meta( $inquiry->ID, '_leadtop_notes', true ) );
+				$row[] = $this->csv_safe( '1' === get_post_meta( $inquiry->ID, '_leadtop_consent', true ) ? '是' : '否' );
+				fputcsv( $output, $row );
 			}
-			$row[] = $this->csv_safe( get_post_meta( $inquiry->ID, '_leadtop_notes', true ) );
-			$row[] = '1' === get_post_meta( $inquiry->ID, '_leadtop_consent', true ) ? '是' : '否';
-			fputcsv( $output, $row );
-		}
+
+			$max_pages = (int) $query->max_num_pages;
+			wp_reset_postdata();
+			++$paged;
+		} while ( $paged <= $max_pages );
 
 		fclose( $output );
 		exit;
@@ -1001,7 +1159,7 @@ final class Leadtop_Inquiries {
 	 */
 	private function csv_safe( $value ) {
 		$value = (string) $value;
-		if ( preg_match( '/^[=+\-@]/', $value ) ) {
+		if ( preg_match( '/^[\s\t\r\n]*[=+\-@|\t\r]/', $value ) ) {
 			return "'" . $value;
 		}
 		return $value;

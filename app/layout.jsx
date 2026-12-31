@@ -1,39 +1,69 @@
 import "./globals.css";
-import { Varela_Round } from "next/font/google";
 import InquiryAttribution from "../components/InquiryAttribution";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  getOrganizationSchema,
+  getWebsiteSchema,
+  serializeJsonLd,
+} from "../lib/site";
 
-const varelaRound = Varela_Round({
-  subsets: ["latin"],
-  variable: "--font-varela-round",
-  weight: "400",
-});
-
-const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX || "";
-const assetUrl = (path) => `url("${assetPrefix}${path}")`;
 const assetStyles = {
-  "--asset-prefix": assetPrefix,
-  "--asset-hero": assetUrl("/helios/assets/hero.png"),
-  "--asset-traffic": assetUrl("/helios/assets/traffic.png"),
-  "--asset-revenue": assetUrl("/helios/assets/revenue.png"),
-  "--asset-diagnosis": assetUrl("/helios/assets/diagnosis.png"),
+  "--asset-hero": 'url("/helios/assets/hero.png")',
+  "--asset-traffic": 'url("/helios/assets/traffic.png")',
+  "--asset-revenue": 'url("/helios/assets/revenue.png")',
+  "--asset-diagnosis": 'url("/helios/assets/diagnosis.png")',
 };
 
+const defaultTitle = `独立站增长运营伙伴 | ${SITE_NAME}`;
+const defaultDescription =
+  "Leadtop 通过 Polaris（B2B 外贸独立站询盘增长系统）与 Helios（B2C/DTC 独立站增长引擎）两套增长系统，协同独立站建设、付费媒体投放、SEO / GEO、CRO 转化优化与数据追踪，帮助 B2B 企业获得高质量海外询盘，帮助 B2C/DTC 品牌实现可盈利收入增长。";
+
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://leadtopmedia.com"),
+  metadataBase: new URL(SITE_URL),
   verification: {
     google: "-k4hvPiX4jJsS29k3daakqwgPneaiKfVDaBr0RDNrlw",
   },
-  title: "Leadtop Helios Growth Engine",
-  description:
-    "Leadtop Helios Growth Engine 是面向 B2C 品牌打造的独立站全链路增长解决方案，聚焦 GMV 与 ROI 的规模化增长。",
+  title: {
+    default: defaultTitle,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: defaultDescription,
+  openGraph: {
+    title: defaultTitle,
+    description: defaultDescription,
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    locale: "zh_CN",
+    images: [{ url: DEFAULT_OG_IMAGE, alt: defaultTitle }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default function RootLayout({ children }) {
+  const organizationSchema = getOrganizationSchema();
+  const websiteSchema = getWebsiteSchema();
+
   return (
-    <html className={varelaRound.variable} lang="zh-CN">
+    <html lang="zh-CN">
       <body style={assetStyles}>
         <InquiryAttribution />
         {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
+        />
       </body>
     </html>
   );

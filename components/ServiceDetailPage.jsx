@@ -120,7 +120,7 @@ function GallerySection({ section, index }) {
       <div className={styles.galleryGrid}>
         {section.items.map((item) => (
           <article key={item.title}>
-            <div><Image alt={`${item.title}旧站创意案例`} fill sizes="(max-width: 620px) 100vw, (max-width: 1100px) 50vw, 25vw" src={item.image} /></div>
+            <div><Image alt={`${item.title}创意展示`} fill sizes="(max-width: 620px) 100vw, (max-width: 1100px) 50vw, 25vw" src={item.image} /></div>
             <h3>{item.title}</h3>
           </article>
         ))}

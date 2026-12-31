@@ -2,6 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import {
+  DEFAULT_OG_IMAGE,
+  LOGO_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  getBreadcrumbSchema,
+  serializeJsonLd,
+  toAbsoluteUrl,
+} from "../../../lib/site";
 import { getNextPost, getPostBySlug, getPosts } from "../../../lib/wordpress";
 import styles from "../Blog.module.css";
 import { ArticleToc, ShareActions } from "./ArticleToc";
@@ -24,8 +33,9 @@ export async function generateMetadata({ params }) {
   if (!post) return {};
 
   const description = post.excerpt || `阅读 Leadtop 关于${post.title}的增长洞察。`;
+  const socialImage = post.featuredImage || DEFAULT_OG_IMAGE;
   return {
-    title: `${post.title} | Leadtop Growth Insights`,
+    title: post.title,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
@@ -33,10 +43,20 @@ export async function generateMetadata({ params }) {
       description,
       type: "article",
       url: `/blog/${post.slug}`,
+      siteName: SITE_NAME,
+      locale: "zh_CN",
       publishedTime: post.date,
       modifiedTime: post.modified,
       authors: [post.author],
-      images: post.featuredImage ? [{ url: post.featuredImage, alt: post.featuredImageAlt }] : [],
+      images: post.featuredImage
+        ? [{ url: post.featuredImage, alt: post.featuredImageAlt }]
+        : [{ url: DEFAULT_OG_IMAGE, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+      images: [socialImage],
     },
   };
 }
@@ -47,9 +67,10 @@ export default async function BlogArticlePage({ params }) {
   if (!post) notFound();
 
   const nextPost = await getNextPost(post);
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://leadtopmedia.com").replace(/\/+$/, "");
-  const articleUrl = `${siteUrl}/blog/${post.slug}`;
+  const articlePath = `/blog/${post.slug}`;
+  const articleUrl = `${SITE_URL}${articlePath}`;
   const category = post.categories[0]?.name || "Growth Insights";
+  const hasToc = post.headings.length >= 2;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -57,12 +78,27 @@ export default async function BlogArticlePage({ params }) {
     description: post.excerpt,
     datePublished: post.date,
     dateModified: post.modified,
-    author: { "@type": "Person", name: post.author },
-    publisher: { "@type": "Organization", name: "Leadtop", url: siteUrl },
+    author: post.author === "Leadtop"
+      ? { "@type": "Organization", name: "Leadtop", url: SITE_URL }
+      : { "@type": "Person", name: post.author },
+    publisher: {
+      "@type": "Organization",
+      name: "Leadtop",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: toAbsoluteUrl(LOGO_IMAGE),
+      },
+    },
     mainEntityOfPage: articleUrl,
-    image: post.featuredImage || undefined,
+    ...(post.featuredImage ? { image: post.featuredImage } : {}),
     articleSection: post.categories.map(({ name }) => name),
   };
+  const breadcrumbSchema = getBreadcrumbSchema([
+    ["首页", "/"],
+    ["新闻资讯", "/blog"],
+    [post.title, articlePath],
+  ]);
 
   return (
     <>
@@ -85,13 +121,13 @@ export default async function BlogArticlePage({ params }) {
 
           {post.featuredImage && <div className={styles.articleImage}><img alt={post.featuredImageAlt} src={post.featuredImage} /></div>}
 
-          {post.headings.length >= 2 && (
+          {hasToc && (
             <div className={styles.mobileTocShell}>
               <ArticleToc headings={post.headings} mobile />
             </div>
           )}
 
-          <div className={styles.articleLayout}>
+          <div className={hasToc ? styles.articleLayout : `${styles.articleLayout} ${styles.articleLayoutNoToc}`}>
             <ArticleToc headings={post.headings} />
             <div className={styles.articleMain}>
               <div className={styles.prose} dangerouslySetInnerHTML={{ __html: post.content }} />
@@ -121,7 +157,14 @@ export default async function BlogArticlePage({ params }) {
             </Link>
           )}
         </article>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c") }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+        />
       </main>
       <SiteFooter />
     </>
