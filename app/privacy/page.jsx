@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
   return (
     <div className={styles.page}>
-      <a className={styles.skipLink} href="#main-content">跳到主要内容</a>
+      <a className="skip-link" href="#main-content">跳至主要内容</a>
       <SiteHeader />
       <main className={styles.main} id="main-content">
         <header className={styles.header}>

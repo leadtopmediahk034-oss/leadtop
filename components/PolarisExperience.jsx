@@ -471,8 +471,9 @@ export default function PolarisExperience() {
 
   return (
     <>
+    <a className="skip-link" href="#main-content">跳至主要内容</a>
     <SiteHeader />
-    <main className={`${styles.page} system-page`}>
+    <main id="main-content" className={`${styles.page} system-page`}>
       <section id="top" className={`${styles.section} ${styles.hero}`}>
         <div className={styles.heroMedia} aria-hidden="true" />
         <div className={styles.heroCopy}>

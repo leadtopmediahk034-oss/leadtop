@@ -9,13 +9,6 @@ import {
   serializeJsonLd,
 } from "../lib/site";
 
-const assetStyles = {
-  "--asset-hero": 'url("/helios/assets/hero.png")',
-  "--asset-traffic": 'url("/helios/assets/traffic.png")',
-  "--asset-revenue": 'url("/helios/assets/revenue.png")',
-  "--asset-diagnosis": 'url("/helios/assets/diagnosis.png")',
-};
-
 const defaultTitle = `独立站增长运营伙伴 | ${SITE_NAME}`;
 const defaultDescription =
   "Leadtop 通过 Polaris（B2B 外贸独立站询盘增长系统）与 Helios（B2C/DTC 独立站增长引擎）两套增长系统，协同独立站建设、付费媒体投放、SEO / GEO、CRO 转化优化与数据追踪，帮助 B2B 企业获得高质量海外询盘，帮助 B2C/DTC 品牌实现可盈利收入增长。";
@@ -53,7 +46,7 @@ export default function RootLayout({ children }) {
 
   return (
     <html lang="zh-CN">
-      <body style={assetStyles}>
+      <body>
         <InquiryAttribution />
         {children}
         <script

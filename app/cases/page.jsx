@@ -31,8 +31,9 @@ export default function CasesPage() {
   }, []);
   const visibleCases = useMemo(() => filter === "ALL" ? cases : cases.filter((item) => item.type === filter), [filter]);
   return <div className={styles.page}>
+    <a className="skip-link" href="#main-content">跳至主要内容</a>
     <SiteHeader />
-    <main>
+    <main id="main-content">
       <section className={styles.hero} aria-labelledby="cases-title">
         <div className={styles.eyebrow}><span aria-hidden="true">◆</span> CASES</div>
         <h1 id="cases-title">Success Stories</h1>
@@ -45,7 +46,7 @@ export default function CasesPage() {
       <section className={styles.grid} aria-live="polite" aria-label="案例列表">
         {visibleCases.map((item, index) => <article className={styles.card} key={item.id}>
           <Link className={styles.cardLink} href={item.href} aria-label={`${item.title}，${item.cta}`}>
-            <div className={styles.cardImage}><Image src={item.image} alt={`${item.name}阶段复盘案例`} fill sizes="(max-width: 760px) 100vw, 50vw" /><span>CASE / {String(index + 1).padStart(2, "0")}</span><span className={styles.cardArrow} aria-hidden="true"><ArrowRight size={22} /></span></div>
+            <div className={styles.cardImage}><Image src={item.image} alt={`${item.name}阶段复盘案例`} fill sizes="(max-width: 760px) 100vw, 50vw" priority={index === 0} loading={index === 0 ? "eager" : "lazy"} /><span>CASE / {String(index + 1).padStart(2, "0")}</span><span className={styles.cardArrow} aria-hidden="true"><ArrowRight size={22} /></span></div>
             <div className={styles.cardBody}><div className={styles.meta}><span>{item.type}</span><span>{item.category}</span><span>{item.market}</span></div><h2>{item.title}</h2><p>{item.copy}</p><div className={styles.cardKpiRow}>{item.metrics.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></div>
             <div className={styles.flipPanel} style={{ "--flip-image": `url(${item.image})` }}><span className={styles.flipLabel}>CASE DATA · 阶段复盘</span><h3>{item.title}</h3><p>{item.copy}</p><div className={styles.metrics}>{item.metrics.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div><span className={styles.flipCta}>{item.cta}<ArrowRight size={18} /></span></div>
           </Link>

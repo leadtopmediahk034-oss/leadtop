@@ -3,10 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import styles from "./HeliosExperience.module.css";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { submitInquiry } from "../lib/inquiry-client";
 
 const assetBackground = (path) => `url(${path})`;
+
+const heliosAssetStyles = {
+  "--asset-hero": 'url("/helios/assets/hero.png")',
+  "--asset-traffic": 'url("/helios/assets/traffic.png")',
+  "--asset-revenue": 'url("/helios/assets/revenue.png")',
+  "--asset-diagnosis": 'url("/helios/assets/diagnosis.png")',
+};
 
 const metrics = [
   { key: "ROAS", label: "广告效率", value: "4.21", delta: "+18%" },
@@ -343,19 +351,22 @@ export default function HeliosExperience() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const root = containerRef.current;
-    if (!root) return undefined;
-    const blocks = Array.from(root.querySelectorAll(".reveal-block"));
+    const container = containerRef.current;
+    if (!container) return undefined;
+    const blocks = Array.from(container.querySelectorAll(".reveal-block"));
     blocks.forEach((block, index) => {
       block.classList.add("reveal");
       block.style.setProperty("--delay", `${Math.min(index * 65, 260)}ms`);
     });
 
-    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!("IntersectionObserver" in window) || prefersReducedMotion) {
+      delete container.dataset.motionReady;
       blocks.forEach((block) => block.classList.add("is-visible"));
       return undefined;
     }
 
+    container.dataset.motionReady = "true";
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -368,7 +379,10 @@ export default function HeliosExperience() {
     );
 
     blocks.forEach((block) => observer.observe(block));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete container.dataset.motionReady;
+    };
   }, []);
 
   const currentStep = useMemo(() => conversionSteps.find((step) => step.id === activeStep) ?? conversionSteps[0], [activeStep]);
@@ -402,8 +416,15 @@ export default function HeliosExperience() {
 
   return (
     <>
+    <a className="skip-link" href="#main-content">跳至主要内容</a>
     <SiteHeader />
-    <main id="top" ref={containerRef} className="helios-page system-page">
+    <main
+      id="main-content"
+      ref={containerRef}
+      className={`${styles.heliosRoot} helios-page system-page`}
+      style={heliosAssetStyles}
+    >
+      <div id="top" aria-hidden="true" />
       <div className="scroll-progress" aria-hidden="true" />
 
       <section className="hero section-shell" aria-labelledby="hero-title">

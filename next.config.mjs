@@ -13,6 +13,10 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig = {
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

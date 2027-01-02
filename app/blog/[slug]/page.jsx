@@ -102,8 +102,9 @@ export default async function BlogArticlePage({ params }) {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">跳至主要内容</a>
       <SiteHeader />
-      <main className={styles.page}>
+      <main id="main-content" className={styles.page}>
         <article className={styles.article}>
           <header className={styles.articleHeader}>
             <div className={styles.articleUtilities}>

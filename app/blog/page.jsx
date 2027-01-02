@@ -51,8 +51,9 @@ export default async function BlogPage({ searchParams }) {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">跳至主要内容</a>
       <SiteHeader />
-      <main className={styles.page}>
+      <main id="main-content" className={styles.page}>
         <section className={styles.hero} aria-labelledby="blog-title">
           <span className={styles.heroEyebrow}>LEADTOP EDITORIAL · 增长研究与动态</span>
           <h1 id="blog-title">Latest Insights</h1>
